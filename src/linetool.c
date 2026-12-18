@@ -1,6 +1,6 @@
 #include <math.h>
 
-#include "geometrylib_linetool.h"
+#include "numericslib_linetool.h"
 #include "data_array_def.h"
 
 double interpolate_from_sorted_data_array2(DataArray2 *data_array, double x) {

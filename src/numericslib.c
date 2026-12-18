@@ -1,4 +1,4 @@
-#include "geometrylib.h"
+#include "numericslib.h"
 #include <math.h>
 
 double deg2rad(double deg) {

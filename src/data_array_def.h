@@ -1,7 +1,7 @@
 #ifndef KMAT_DATA_ARRAY_DEF_H
 #define KMAT_DATA_ARRAY_DEF_H
 
-#include "geometrylib_vec.h"
+#include "numericslib_vec.h"
 #include <stdlib.h>
 #include <stdbool.h>
 

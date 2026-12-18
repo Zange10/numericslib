@@ -1,7 +1,7 @@
 #ifndef GEOMETRYLIB_GEOMETRYLIB_PLANE_H
 #define GEOMETRYLIB_GEOMETRYLIB_PLANE_H
 
-#include "geometrylib_vec.h"
+#include "numericslib_vec.h"
 
 
 /**

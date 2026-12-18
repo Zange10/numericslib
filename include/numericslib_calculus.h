@@ -1,7 +1,7 @@
 #ifndef KMAT_GEOMETRYLIB_CALCULUS_H
 #define KMAT_GEOMETRYLIB_CALCULUS_H
 
-#include "geometrylib_datatool.h"
+#include "numericslib_datatool.h"
 
 
 /*

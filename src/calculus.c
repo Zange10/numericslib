@@ -1,9 +1,9 @@
 #include <math.h>
 #include <stdio.h>
 
-#include "geometrylib_calculus.h"
+#include "numericslib_calculus.h"
 #include "data_array_def.h"
-#include "geometrylib_linetool.h"
+#include "numericslib_linetool.h"
 
 double get_y_value_from_x_value_of_line(Vector2 p0, Vector2 p1, double x) {
 	double m = (p1.y - p0.y)/(p1.x - p0.x);

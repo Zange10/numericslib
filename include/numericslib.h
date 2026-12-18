@@ -2,11 +2,11 @@
 #define GEOMETRYLIB_GEOMETRYLIB_H
 
 
-#include "geometrylib_vec.h"
-#include "geometrylib_plane.h"
-#include "geometrylib_datatool.h"
-#include "geometrylib_linetool.h"
-#include "geometrylib_calculus.h"
+#include "numericslib_vec.h"
+#include "numericslib_plane.h"
+#include "numericslib_datatool.h"
+#include "numericslib_linetool.h"
+#include "numericslib_calculus.h"
 
 
 /**

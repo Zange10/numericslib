@@ -5,16 +5,16 @@ set(CMAKE_C_STANDARD 11)
 
 include_directories(./include)
 
-add_library(geometrylib STATIC src/geometrylib.c
+add_library(geometrylib STATIC src/numericslib.c
         src/vec.c
-        include/geometrylib_vec.h
+        include/numericslib_vec.h
         src/plane.c
-        include/geometrylib_plane.h
+        include/numericslib_plane.h
         src/datatool.c
-        include/geometrylib_datatool.h
+        include/numericslib_datatool.h
         src/linetool.c
-        include/geometrylib_linetool.h
+        include/numericslib_linetool.h
         src/data_array_def.h
-        include/geometrylib_calculus.h
+        include/numericslib_calculus.h
         src/calculus.c
 )
