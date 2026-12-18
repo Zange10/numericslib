@@ -13,12 +13,12 @@ add_library(numericslib STATIC
         src/data/datatool.c
         include/data/numericslib_datatool.h
         src/analysis/linetool.c
-        include/numericslib_analysis/numericslib_linetool.h
+        include/analysis/numericslib_linetool.h
         src/data/data_array_def.h
-        include/numericslib_analysis/numericslib_calculus.h
+        include/analysis/numericslib_calculus.h
         src/analysis/calculus.c
         include/integrators/numericslib_integrators.h
         include/geometry/numericslib_geometry.h
-        include/numericslib_analysis/numericslib_analysis.h
+        include/analysis/numericslib_analysis.h
         src/geometry/geometry.c
 )
