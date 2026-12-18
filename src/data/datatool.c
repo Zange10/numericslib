@@ -1,6 +1,6 @@
 #include <math.h>
 
-#include "numericslib_datatool.h"
+#include "../../include/data/numericslib_datatool.h"
 #include "data_array_def.h"
 #include <string.h>
 #include <stdio.h>

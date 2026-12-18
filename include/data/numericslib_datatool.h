@@ -1,7 +1,7 @@
 #ifndef GEOMETRYLIB_GEOMETRYLIB_DATATOOL_H
 #define GEOMETRYLIB_GEOMETRYLIB_DATATOOL_H
 
-#include "numericslib_vec.h"
+#include "../geometry/numericslib_vec.h"
 #include <stdlib.h>
 #include <stdbool.h>
 

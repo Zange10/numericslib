@@ -1,7 +1,7 @@
 #include <math.h>
 
-#include "numericslib_linetool.h"
-#include "data_array_def.h"
+#include "analysis/numericslib_linetool.h"
+#include "../data/data_array_def.h"
 
 double interpolate_from_sorted_data_array2(DataArray2 *data_array, double x) {
 	Vector2 *data = data_array2_get_data(data_array);

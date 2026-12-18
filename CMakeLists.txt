@@ -5,16 +5,20 @@ set(CMAKE_C_STANDARD 11)
 
 include_directories(./include)
 
-add_library(numericslib STATIC src/numericslib.c
-        src/vec.c
-        include/numericslib_vec.h
-        src/plane.c
-        include/numericslib_plane.h
-        src/datatool.c
-        include/numericslib_datatool.h
-        src/linetool.c
-        include/numericslib_linetool.h
-        src/data_array_def.h
-        include/numericslib_calculus.h
-        src/calculus.c
+add_library(numericslib STATIC
+        src/geometry/vec.c
+        include/geometry/numericslib_vec.h
+        src/geometry/plane.c
+        include/geometry/numericslib_plane.h
+        src/data/datatool.c
+        include/data/numericslib_datatool.h
+        src/analysis/linetool.c
+        include/numericslib_analysis/numericslib_linetool.h
+        src/data/data_array_def.h
+        include/numericslib_analysis/numericslib_calculus.h
+        src/analysis/calculus.c
+        include/integrators/numericslib_integrators.h
+        include/geometry/numericslib_geometry.h
+        include/numericslib_analysis/numericslib_analysis.h
+        src/geometry/geometry.c
 )

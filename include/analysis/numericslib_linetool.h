@@ -2,7 +2,7 @@
 #define KMAT_GEOMETRYLIB_LINETOOL_H
 
 
-#include "numericslib_datatool.h"
+#include "../data/numericslib_datatool.h"
 
 
 /*

@@ -1,4 +1,4 @@
-#include "numericslib_vec.h"
+#include "../../include/geometry/numericslib_vec.h"
 #include <stdio.h>
 #include <math.h>
 
