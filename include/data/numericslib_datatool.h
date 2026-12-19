@@ -65,7 +65,7 @@ DataArray3 * data_array3_create();
  * @param dimensions The number of dimensions for the array
  * @return Pointer to the newly allocated N-dimensional array
  */
-DataArrayN * data_arrayn_create(int dimensions);
+DataArrayN * data_arrayn_create(size_t dimensions);
 
 
 /*

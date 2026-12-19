@@ -44,7 +44,7 @@ DataArray3 * data_array3_create() {
 	return arr;
 }
 
-DataArrayN * data_arrayn_create(int dimensions) {
+DataArrayN * data_arrayn_create(size_t dimensions) {
 	DataArrayN* arr = malloc(sizeof(DataArrayN));
 	arr->data = malloc(DATA_ARRAY_STACK_LIMIT*sizeof(double*));
 	arr->dimensions = dimensions;

@@ -21,4 +21,6 @@ add_library(numericslib STATIC
         include/geometry/numericslib_geometry.h
         include/analysis/numericslib_analysis.h
         src/geometry/geometry.c
+        src/integrators/euler.c
+        include/integrators/numericslib_integrators_euler.h
 )
