@@ -1,3 +1,5 @@
+#include <time.h>
+
 #include "integrators/numericslib_integrators_euler.h"
 
 void advance_step_euler(double *x, ODEParams ode, double step) {
@@ -9,6 +11,9 @@ void advance_step_euler(double *x, ODEParams ode, double step) {
 ODEResult run_euler_prop(double *x, double t, ODEParams ode, double total_prop_time, double step, bool store_intermediate_states) {
 	double prop_time = 0;
 	ODEResult r = {.t = NULL, .x = NULL, .success = ODE_PROP_FAIL};
+
+	struct timespec start, end;
+	clock_gettime(CLOCK_MONOTONIC, &start);
 
 	if(store_intermediate_states) {
 		r.t = data_array1_create();
@@ -29,6 +34,9 @@ ODEResult run_euler_prop(double *x, double t, ODEParams ode, double total_prop_t
 
 	}
 
+	clock_gettime(CLOCK_MONOTONIC, &end);
+	double elapsed = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) * 1e-9;
+	r.calc_time = elapsed;
 	r.success = ODE_PROP_SUCCESS;
 
 	return r;
