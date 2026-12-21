@@ -23,4 +23,7 @@ add_library(numericslib STATIC
         src/geometry/geometry.c
         src/integrators/euler.c
         include/integrators/numericslib_integrators_euler.h
+        src/integrators/rk.c
+        include/integrators/numericslib_integrators_rk.h
+        src/integrators/integrators.c
 )

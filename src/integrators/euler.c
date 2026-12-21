@@ -6,27 +6,30 @@ void advance_step_euler(double *x, ODEParams ode, double step) {
 	for(int i = 0; i < ode.num_states; i++) x[i] += dxdt[i] * step;
 }
 
-DataArrayN * run_euler_prop(double *x, ODEParams ode, double total_prop_time, double step, bool store_intermediate_states) {
+ODEResult run_euler_prop(double *x, double t, ODEParams ode, double total_prop_time, double step, bool store_intermediate_states) {
 	double prop_time = 0;
-	DataArrayN *trajectory = NULL;
+	ODEResult r = {.t = NULL, .x = NULL, .success = ODE_PROP_FAIL};
 
 	if(store_intermediate_states) {
-		trajectory = data_arrayn_create(ode.num_states);
-		data_arrayn_append_new_from_values(trajectory, x);
+		r.t = data_array1_create();
+		r.x = data_arrayn_create(ode.num_states);
+		data_array1_append_new(r.t, t);
+		data_arrayn_append_new_from_values(r.x, x);
 	}
 
 
-	while(prop_time+step < total_prop_time) {
+	while(prop_time < total_prop_time - 1e-12) {
+		if(prop_time+step > total_prop_time) step = total_prop_time - prop_time;
 		advance_step_euler(x, ode, step);
-		if(store_intermediate_states) data_arrayn_append_new_from_values(trajectory, x);
-		prop_time += step;
+		t += step; prop_time += step;
+		if(store_intermediate_states) {
+			data_array1_append_new(r.t, t);
+			data_arrayn_append_new_from_values(r.x, x);
+		}
+
 	}
 
-	if(prop_time < total_prop_time) {
-		step = total_prop_time - prop_time;
-		advance_step_euler(x, ode, step);
-		if(store_intermediate_states) data_arrayn_append_new_from_values(trajectory, x);
-	}
+	r.success = ODE_PROP_SUCCESS;
 
-	return trajectory;
+	return r;
 }
