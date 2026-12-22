@@ -10,7 +10,7 @@ void advance_step_euler(double *x, ODEParams ode, double step) {
 
 ODEResult run_euler_prop(double *x, double t, ODEParams ode, double total_prop_time, double step, bool store_intermediate_states) {
 	double prop_time = 0;
-	ODEResult r = {.t = NULL, .x = NULL, .success = ODE_PROP_FAIL};
+	ODEResult r = {.t = NULL, .x = NULL, .success = ODE_PROP_FAIL, .calc_time = 0, .num_steps = 0};
 
 	struct timespec start, end;
 	clock_gettime(CLOCK_MONOTONIC, &start);
@@ -26,6 +26,7 @@ ODEResult run_euler_prop(double *x, double t, ODEParams ode, double total_prop_t
 	while(prop_time < total_prop_time - 1e-12) {
 		if(prop_time+step > total_prop_time) step = total_prop_time - prop_time;
 		advance_step_euler(x, ode, step);
+		r.num_steps++;
 		t += step; prop_time += step;
 		if(store_intermediate_states) {
 			data_array1_append_new(r.t, t);

@@ -81,7 +81,7 @@ double advance_step_rk(double *x, ODEParams ode, double *step, RK_Table p, doubl
 
 ODEResult run_rk_prop(double *x, double t, ODEParams ode, double total_prop_time, double step, bool store_intermediate_states, RK_Table p, double a[p.stages][p.stages], bool fsal) {
 	double prop_time = 0;
-	ODEResult r = {.t = NULL, .x = NULL, .success = ODE_PROP_FAIL, .calc_time = 0};
+	ODEResult r = {.t = NULL, .x = NULL, .success = ODE_PROP_FAIL, .calc_time = 0, .num_steps = 0};
 
 	struct timespec start, end;
 	clock_gettime(CLOCK_MONOTONIC, &start);
@@ -103,6 +103,7 @@ ODEResult run_rk_prop(double *x, double t, ODEParams ode, double total_prop_time
 		if(prop_time+step > total_prop_time) step = total_prop_time - prop_time;
 		double dt = advance_step_rk(x, ode, &step, p, a, k, skip_first);
 		if(dt == 0) {free(k); free(k_data); return r;}
+		r.num_steps++;
 		t += dt; prop_time += dt;
 		if(store_intermediate_states) {
 			data_array1_append_new(r.t, t);

@@ -19,6 +19,7 @@ typedef struct {
 	DataArrayN *x;
 	ODEPropSuccess success;
 	double calc_time;
+	int num_steps;
 } ODEResult;
 
 void free_ode_result(ODEResult r);
