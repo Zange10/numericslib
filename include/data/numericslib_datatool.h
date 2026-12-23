@@ -340,11 +340,14 @@ void data_arrayn_append_new_from_values(DataArrayN *arr, double *values);
  */
 void data_arrayn_append_new_from_pointers(DataArrayN *arr, double **p_values);
 
+void data_array1_append_array(DataArray1 *arr, DataArray1 *arr1, bool free_arr1);
 
 void data_array2_append_array(DataArray2 *arr, DataArray2 *arr1, bool free_arr1);
 
 DataArray2 * data_array2_concat(DataArray2 *arr0, DataArray2 *arr1, bool free_original_arrays);
 
+
+void data_arrayn_append_array(DataArrayN *arr, DataArrayN *arr1, bool free_arr1);
 
 
 /*

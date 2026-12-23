@@ -272,6 +272,24 @@ void data_arrayn_append_new_from_pointers(DataArrayN *arr, double **p_values) {
 	arr->count++;
 }
 
+void data_array1_append_array(DataArray1 *arr, DataArray1 *arr1, bool free_arr1) {
+	size_t num_elems = arr->count + arr1->count;
+
+	if(num_elems > arr->capacity) {
+		arr->capacity = num_elems;
+
+		double *new_data = malloc(num_elems * sizeof(double));
+		memcpy(new_data, arr->data, arr->count * sizeof(double));
+		if(arr->using_heap) free(arr->data);
+		arr->data = new_data;
+		arr->using_heap = true;
+	}
+	memcpy(&arr->data[arr->count], arr1->data, arr1->count * sizeof(double));
+	arr->count = num_elems;
+
+	if(free_arr1) data_array1_free(arr1);
+}
+
 void data_array2_append_array(DataArray2 *arr, DataArray2 *arr1, bool free_arr1) {
 	size_t num_elems = arr->count + arr1->count;
 
@@ -310,6 +328,26 @@ DataArray2 * data_array2_concat(DataArray2 *arr0, DataArray2 *arr1, bool free_or
 	}
 
 	return new_arr;
+}
+
+void data_arrayn_append_array(DataArrayN *arr, DataArrayN *arr1, bool free_arr1) {
+	size_t num_elems = arr->count + arr1->count;
+
+	if(num_elems > arr->capacity) {
+		arr->capacity = num_elems;
+
+		double **new_data = malloc(num_elems * sizeof(double*));
+		memcpy(new_data, arr->data, arr->count * sizeof(double*));
+		free(arr->data);
+		arr->data = new_data;
+	}
+	memcpy(&arr->data[arr->count], arr1->data, arr1->count * sizeof(double*));
+	arr->count = num_elems;
+
+	if(free_arr1) {
+		free(arr1->data);
+		free(arr1);
+	}
 }
 
 int data_array1_idx_from_binary_search(DataArray1 *arr, double value) {
