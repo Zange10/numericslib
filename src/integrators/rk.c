@@ -15,24 +15,27 @@ typedef struct RK_Table {
 	double *b_q;	// Embedded solution weights
 } RK_Table;
 
-
 double k_add(double *k, int num_k, double *a_row) {
 	double k_ = 0;
 	for(int i = 0; i < num_k; i++) k_ += k[i]*a_row[i];
 	return k_;
 }
 
-double advance_step_rk(double *x, ODEParams ode, double *step, RK_Table p, double a[p.stages][p.stages], double **k, bool skip_first_stage) {
+double advance_step_rk(double *x, ODEParams ode, double *step, RK_Table p, double a[p.stages][p.stages], double **k, double *dxdt0) {
 	bool converged = false;
 	double h = *step;
 	double dt = 0;
+	double *dxdt = dxdt0;
 	double *x_ = malloc(ode.num_states*sizeof(double));
-	double *dxdt = calloc(ode.num_states, sizeof(double));
 	double *dp = calloc(ode.num_states, sizeof(double));
 	double *dq = calloc(ode.num_states, sizeof(double));
 
 	for(int n = 0; n < 100; n++) {
-		for(int s = skip_first_stage ? 1 : 0; s < p.stages; s++) {
+		for(int s = 0; s < p.stages; s++) {
+			if(s == 0 && p.c[0] == 0) {
+				for(int i = 0; i < ode.num_states; i++) k[i][s] = dxdt[i];
+				continue;
+			}
 			memcpy(x_, x, ode.num_states*sizeof(double));
 			for(int i = 0; i < ode.num_states; i++) x_[i] += k_add(k[i], s, a[s])*h;
 			ode.dxdt_func(x_, dxdt, ode.num_states, ode.params);
@@ -75,44 +78,56 @@ double advance_step_rk(double *x, ODEParams ode, double *step, RK_Table p, doubl
 	else printf("RK did not converge after 100 iterations\n");
 
 
-	free(x_); free(dxdt); free(dp); free(dq);
+	free(x_); free(dp); free(dq);
 	return dt;
 }
 
-ODEResult run_rk_prop(double *x, double t, ODEParams ode, double total_prop_time, double step, bool store_intermediate_states, RK_Table p, double a[p.stages][p.stages], bool fsal) {
+ODEResult run_rk_prop(double *x, double t, ODEParams ode, double total_prop_time, double step, bool store_intermediate_states, bool store_intermediate_dxdt, RK_Table p, double a[p.stages][p.stages], bool fsal) {
 	double prop_time = 0;
-	ODEResult r = {.t = NULL, .x = NULL, .success = ODE_PROP_FAIL, .calc_time = 0, .num_steps = 0};
+	ODEResult r = create_ode_result_struct();
 
 	struct timespec start, end;
 	clock_gettime(CLOCK_MONOTONIC, &start);
 
 	double *k_data = calloc(ode.num_states*p.stages, sizeof(double));
 	double **k = calloc(ode.num_states, sizeof(double*));
+	double *dxdt = calloc(ode.num_states, sizeof(double));
 	for(int i = 0; i < ode.num_states; i++) k[i] = &k_data[i*p.stages];
 
-	if(store_intermediate_states) {
+	if(store_intermediate_states || store_intermediate_dxdt) {
 		r.t = data_array1_create();
-		r.x = data_arrayn_create(ode.num_states);
 		data_array1_append_new(r.t, t);
+	}
+	if(store_intermediate_states) {
+		r.x = data_arrayn_create(ode.num_states);
 		data_arrayn_append_new_from_values(r.x, x);
 	}
+	if(store_intermediate_dxdt) r.dxdt = data_arrayn_create(ode.num_states);
 
-	bool skip_first = false;
+	bool is_first = true;
 
 	while(prop_time < total_prop_time - 1e-12) {
 		if(prop_time+step > total_prop_time) step = total_prop_time - prop_time;
-		double dt = advance_step_rk(x, ode, &step, p, a, k, skip_first);
-		if(dt == 0) {free(k); free(k_data); return r;}
+		if(fsal && !is_first) {
+			for(int i = 0; i < ode.num_states; i++) k[i][0] = k[i][p.stages-1];
+			for(int i = 0; i < ode.num_states; i++) dxdt[i] = k[i][p.stages-1];
+		} else {
+			ode.dxdt_func(x, dxdt, ode.num_states, ode.params);
+		}
+		if(store_intermediate_dxdt) data_arrayn_append_new_from_values(r.dxdt, dxdt);
+		double dt = advance_step_rk(x, ode, &step, p, a, k, dxdt);
+		if(dt == 0) {free(k); free(k_data); free(dxdt); return r;}
 		r.num_steps++;
 		t += dt; prop_time += dt;
-		if(store_intermediate_states) {
-			data_array1_append_new(r.t, t);
-			data_arrayn_append_new_from_values(r.x, x);
-		}
-		if(fsal) {
-			for(int i = 0; i < ode.num_states; i++) k[i][0] = k[i][p.stages-1];
-			skip_first = true;
-		}
+		if(store_intermediate_states) data_arrayn_append_new_from_values(r.x, x);
+		if(store_intermediate_states || store_intermediate_dxdt) data_array1_append_new(r.t, t);
+		is_first = false;
+	}
+
+	if(store_intermediate_dxdt) {
+		if(fsal && !is_first) for(int i = 0; i < ode.num_states; i++) dxdt[i] = k[i][p.stages-1];
+		else ode.dxdt_func(x, dxdt, ode.num_states, ode.params);
+		data_arrayn_append_new_from_values(r.dxdt, dxdt);
 	}
 
 
@@ -123,6 +138,7 @@ ODEResult run_rk_prop(double *x, double t, ODEParams ode, double total_prop_time
 
 	free(k);
 	free(k_data);
+	free(dxdt);
 
 	return r;
 }
@@ -136,7 +152,8 @@ ODEResult run_rk_prop(double *x, double t, ODEParams ode, double total_prop_time
 
 
 
-ODEResult run_rk2_prop(double *x, double t, ODEParams ode, double total_prop_time, double step, bool store_intermediate_states) {
+
+ODEResult run_rk2_prop(double *x, double t, ODEParams ode, double total_prop_time, double step, bool store_intermediate_states, bool store_intermediate_dxdt) {
 	double c[2] = {
 		0, 1.0/2
 	};
@@ -156,10 +173,10 @@ ODEResult run_rk2_prop(double *x, double t, ODEParams ode, double total_prop_tim
 		.b_p = b,
 	};
 
-	return run_rk_prop(x, t, ode, total_prop_time, step, store_intermediate_states, rk_table, a, false);
+	return run_rk_prop(x, t, ode, total_prop_time, step, store_intermediate_states, store_intermediate_dxdt, rk_table, a, false);
 }
 
-ODEResult run_rk4_prop(double *x, double t, ODEParams ode, double total_prop_time, double step, bool store_intermediate_states) {
+ODEResult run_rk4_prop(double *x, double t, ODEParams ode, double total_prop_time, double step, bool store_intermediate_states, bool store_intermediate_dxdt) {
 	double c[4] = {
 		0, 1.0/2, 1.0/2, 1.0
 	};
@@ -181,10 +198,10 @@ ODEResult run_rk4_prop(double *x, double t, ODEParams ode, double total_prop_tim
 		.b_p = b,
 	};
 
-	return run_rk_prop(x, t, ode, total_prop_time, step, store_intermediate_states, rk_table, a, false);
+	return run_rk_prop(x, t, ode, total_prop_time, step, store_intermediate_states, store_intermediate_dxdt, rk_table, a, false);
 }
 
-ODEResult run_rkf45_prop(double *x, double t, ODEParams ode, double total_prop_time, bool store_intermediate_states) {
+ODEResult run_rkf45_prop(double *x, double t, ODEParams ode, double total_prop_time, bool store_intermediate_states, bool store_intermediate_dxdt) {
 	double step = total_prop_time/100;
 
 	double c[6] = {
@@ -214,12 +231,12 @@ ODEResult run_rkf45_prop(double *x, double t, ODEParams ode, double total_prop_t
 		.b_q = b_4,
 	};
 
-	return run_rk_prop(x, t, ode, total_prop_time, step, store_intermediate_states, rk_table, a, false);
+	return run_rk_prop(x, t, ode, total_prop_time, step, store_intermediate_states, store_intermediate_dxdt, rk_table, a, false);
 }
 
 
 
-ODEResult run_dopri54_prop(double *x, double t, ODEParams ode, double total_prop_time, bool store_intermediate_states) {
+ODEResult run_dopri54_prop(double *x, double t, ODEParams ode, double total_prop_time, bool store_intermediate_states, bool store_intermediate_dxdt) {
 	double h = total_prop_time / 100;
 
 	double c[7] = {
@@ -254,11 +271,11 @@ ODEResult run_dopri54_prop(double *x, double t, ODEParams ode, double total_prop
 		.b_q = b_4
 	};
 
-	return run_rk_prop(x, t, ode, total_prop_time, h, store_intermediate_states, rk_table, a, true);
+	return run_rk_prop(x, t, ode, total_prop_time, h, store_intermediate_states, store_intermediate_dxdt, rk_table, a, true);
 }
 
 // coefficients from GMAT (https://github.com/ddj116/gmat/blob/master/src/base/propagator/PrinceDormand78.cpp#L131)
-ODEResult run_dopri87_prop(double *x, double t, ODEParams ode, double total_prop_time, bool store_intermediate_states) {
+ODEResult run_dopri87_prop(double *x, double t, ODEParams ode, double total_prop_time, bool store_intermediate_states, bool store_intermediate_dxdt) {
 	double h = total_prop_time / 100;
 
 	double c[13];
@@ -412,5 +429,5 @@ ODEResult run_dopri87_prop(double *x, double t, ODEParams ode, double total_prop
 		.b_q = b_7
 	};
 
-	return run_rk_prop(x, t, ode, total_prop_time, h, store_intermediate_states, rk_table, a, false);
+	return run_rk_prop(x, t, ode, total_prop_time, h, store_intermediate_states, store_intermediate_dxdt, rk_table, a, false);
 }

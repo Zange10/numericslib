@@ -17,11 +17,13 @@ typedef struct {
 typedef struct {
 	DataArray1 *t;
 	DataArrayN *x;
+	DataArrayN *dxdt;
 	ODEPropSuccess success;
 	double calc_time;
 	int num_steps;
 } ODEResult;
 
+ODEResult create_ode_result_struct();
 void free_ode_result(ODEResult r);
 
 #include "numericslib_integrators_euler.h"
