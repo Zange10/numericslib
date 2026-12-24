@@ -201,8 +201,9 @@ ODEResult run_rk4_prop(double *x, double t, ODEParams ode, double total_prop_tim
 	return run_rk_prop(x, t, ode, total_prop_time, step, store_intermediate_states, store_intermediate_dxdt, rk_table, a, false);
 }
 
-ODEResult run_rkf45_prop(double *x, double t, ODEParams ode, double total_prop_time, bool store_intermediate_states, bool store_intermediate_dxdt) {
-	double step = total_prop_time/100;
+ODEResult run_rkf45_prop(double *x, double t, ODEParams ode, double total_prop_time, double init_step, bool store_intermediate_states, bool store_intermediate_dxdt) {
+	double h = init_step > 0 ? init_step : total_prop_time / 100;
+	if(h > total_prop_time) h = total_prop_time;
 
 	double c[6] = {
 		0, 1.0/4, 3.0/8, 12.0/13, 1, 1.0/2
@@ -231,13 +232,14 @@ ODEResult run_rkf45_prop(double *x, double t, ODEParams ode, double total_prop_t
 		.b_q = b_4,
 	};
 
-	return run_rk_prop(x, t, ode, total_prop_time, step, store_intermediate_states, store_intermediate_dxdt, rk_table, a, false);
+	return run_rk_prop(x, t, ode, total_prop_time, h, store_intermediate_states, store_intermediate_dxdt, rk_table, a, false);
 }
 
 
 
-ODEResult run_dopri54_prop(double *x, double t, ODEParams ode, double total_prop_time, bool store_intermediate_states, bool store_intermediate_dxdt) {
-	double h = total_prop_time / 100;
+ODEResult run_dopri54_prop(double *x, double t, ODEParams ode, double total_prop_time, double init_step, bool store_intermediate_states, bool store_intermediate_dxdt) {
+	double h = init_step > 0 ? init_step : total_prop_time / 100;
+	if(h > total_prop_time) h = total_prop_time;
 
 	double c[7] = {
 		0, 1.0/5, 3.0/10, 4.0/5, 8.0/9, 1, 1
@@ -275,8 +277,9 @@ ODEResult run_dopri54_prop(double *x, double t, ODEParams ode, double total_prop
 }
 
 // coefficients from GMAT (https://github.com/ddj116/gmat/blob/master/src/base/propagator/PrinceDormand78.cpp#L131)
-ODEResult run_dopri87_prop(double *x, double t, ODEParams ode, double total_prop_time, bool store_intermediate_states, bool store_intermediate_dxdt) {
-	double h = total_prop_time / 100;
+ODEResult run_dopri87_prop(double *x, double t, ODEParams ode, double total_prop_time, double init_step, bool store_intermediate_states, bool store_intermediate_dxdt) {
+	double h = init_step > 0 ? init_step : total_prop_time / 100;
+	if(h > total_prop_time) h = total_prop_time;
 
 	double c[13];
 	c[0] = 0.0;
