@@ -3,7 +3,7 @@
 
 #include "data/numericslib_datatool.h"
 
-typedef void (*ODEFunction)(double *x, double *dxdt, size_t num_states, void *params);
+typedef void (*ODEFunction)(double t, double *x, double *dxdt, size_t num_states, void *params);
 typedef double (*ODEAccFunction)(double *dp, double *dq, size_t num_states, void *params);
 typedef enum {ODE_PROP_SUCCESS, ODE_PROP_FAIL} ODEPropSuccess;
 

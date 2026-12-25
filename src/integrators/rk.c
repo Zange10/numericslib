@@ -21,7 +21,7 @@ double k_add(double *k, int num_k, double *a_row) {
 	return k_;
 }
 
-double advance_step_rk(double *x, ODEParams ode, double *step, RK_Table p, double a[p.stages][p.stages], double **k, double *dxdt0) {
+double advance_step_rk(double t, double *x, ODEParams ode, double *step, RK_Table p, double a[p.stages][p.stages], double **k, double *dxdt0) {
 	bool converged = false;
 	double h = *step;
 	double dt = 0;
@@ -36,9 +36,10 @@ double advance_step_rk(double *x, ODEParams ode, double *step, RK_Table p, doubl
 				for(int i = 0; i < ode.num_states; i++) k[i][s] = dxdt[i];
 				continue;
 			}
+			double t_ = t + h*p.c[s];
 			memcpy(x_, x, ode.num_states*sizeof(double));
 			for(int i = 0; i < ode.num_states; i++) x_[i] += k_add(k[i], s, a[s])*h;
-			ode.dxdt_func(x_, dxdt, ode.num_states, ode.params);
+			ode.dxdt_func(t_, x_, dxdt, ode.num_states, ode.params);
 			for(int i = 0; i < ode.num_states; i++) k[i][s] = dxdt[i];
 		}
 
@@ -112,10 +113,10 @@ ODEResult run_rk_prop(double *x, double t, ODEParams ode, double total_prop_time
 			for(int i = 0; i < ode.num_states; i++) k[i][0] = k[i][p.stages-1];
 			for(int i = 0; i < ode.num_states; i++) dxdt[i] = k[i][p.stages-1];
 		} else {
-			ode.dxdt_func(x, dxdt, ode.num_states, ode.params);
+			ode.dxdt_func(t, x, dxdt, ode.num_states, ode.params);
 		}
 		if(store_intermediate_dxdt) data_arrayn_append_new_from_values(r.dxdt, dxdt);
-		double dt = advance_step_rk(x, ode, &step, p, a, k, dxdt);
+		double dt = advance_step_rk(t, x, ode, &step, p, a, k, dxdt);
 		if(dt == 0) {free(k); free(k_data); free(dxdt); return r;}
 		r.num_steps++;
 		t += dt; prop_time += dt;
@@ -126,7 +127,7 @@ ODEResult run_rk_prop(double *x, double t, ODEParams ode, double total_prop_time
 
 	if(store_intermediate_dxdt) {
 		if(fsal && !is_first) for(int i = 0; i < ode.num_states; i++) dxdt[i] = k[i][p.stages-1];
-		else ode.dxdt_func(x, dxdt, ode.num_states, ode.params);
+		else ode.dxdt_func(t, x, dxdt, ode.num_states, ode.params);
 		data_arrayn_append_new_from_values(r.dxdt, dxdt);
 	}
 

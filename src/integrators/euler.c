@@ -2,8 +2,8 @@
 
 #include "integrators/numericslib_integrators_euler.h"
 
-void advance_step_euler(double *x, ODEParams ode, double step, double *dxdt) {
-	ode.dxdt_func(x, dxdt, ode.num_states, ode.params);
+void advance_step_euler(double t, double *x, ODEParams ode, double step, double *dxdt) {
+	ode.dxdt_func(t, x, dxdt, ode.num_states, ode.params);
 	for(int i = 0; i < ode.num_states; i++) x[i] += dxdt[i] * step;
 }
 
@@ -29,7 +29,7 @@ ODEResult run_euler_prop(double *x, double t, ODEParams ode, double total_prop_t
 	while(prop_time < total_prop_time - 1e-12) {
 		if(prop_time+step > total_prop_time) step = total_prop_time - prop_time;
 
-		advance_step_euler(x, ode, step, dxdt);
+		advance_step_euler(t, x, ode, step, dxdt);
 		if(store_intermediate_dxdt) data_arrayn_append_new_from_values(r.dxdt, dxdt);
 
 		r.num_steps++;
@@ -39,7 +39,7 @@ ODEResult run_euler_prop(double *x, double t, ODEParams ode, double total_prop_t
 	}
 
 	if(store_intermediate_dxdt) {
-		ode.dxdt_func(x, dxdt, ode.num_states, ode.params);
+		ode.dxdt_func(t, x, dxdt, ode.num_states, ode.params);
 		data_arrayn_append_new_from_values(r.dxdt, dxdt);
 	}
 	free(dxdt);
